@@ -1,0 +1,121 @@
+# Monitor de Inadimplência do Crédito no Brasil
+
+Análise estatística da inadimplência do crédito no Brasil a partir do **SCR.data** (Banco Central).
+O plano prevê camadas testadas em dbt, modelos de defasagem em Python e dashboard em Power BI.
+
+> **Status:** 🚧 Fase 1 de 5: hipóteses, métricas e decisões registradas. Próximo passo: ingestão da camada bruta.
+
+---
+
+## ⚠️ Limitações (leia antes dos resultados)
+
+Este projeto mede **associações em dados agregados**. Antes de interpretar qualquer número:
+
+1. **Os dados são agregados, não individuais.** O SCR.data publica somas por recorte (modalidade ×
+   UF × porte × …). Não dá para tirar conclusões sobre tomadores individuais (falácia ecológica).
+2. **Há quebras de metodologia conhecidas na série:**
+   - até mai/2016, entravam operações acima de R$ 1.000; a partir de jun/2016, acima de R$ 200;
+   - a partir de jan/2025, o ativo problemático passa a contar só as operações que a instituição
+     classifica como tal, e a Res. CMN 4.966 entra em vigor;
+   - a Versão 1 do SCR.data parou em jun/2025. A Versão 2 tem outro leiaute de colunas.
+3. **Sigilo e agrupamento:** recortes com poucas operações são agrupados em "Outros créditos", e
+   contagens de até 15 operações aparecem como `<= 15`. Por isso, somas por modalidade podem não
+   bater com o total do sistema.
+4. **O SCR.data pode divergir de outras publicações do BCB** (por exemplo, a série SGS 21084). A
+   conciliação neste projeto usará uma **tolerância declarada**, não igualdade exata
+   ([dicionário](docs/dicionario_metricas.md)).
+5. **O BCB republica arquivos de anos anteriores.** Todo resultado ficará atrelado a uma data de
+   extração, registrada no manifesto de ingestão.
+6. **Poder estatístico limitado:** são cerca de 13 anos de dados mensais, com poucos ciclos completos
+   de juros. Por isso, espera-se que os intervalos de confiança sejam largos.
+7. **As faixas de renda são nominais em salários-mínimos** e a composição de cada faixa muda ao
+   longo do tempo.
+
+## Pergunta de negócio
+
+> Em quais modalidades e faixas de renda a inadimplência de Pessoa Física está piorando, e quanto
+> da variação acompanha a Selic, com quantos meses de defasagem?
+
+## Resposta curta
+
+Ainda não há resultados. Formato previsto para a fase 4, sempre em faixas e com IC 95%:
+
+> Entre **[X] e [Y] p.p.** (IC 95%) de aumento acumulado na inadimplência PF por ponto de Selic, com
+> pico de associação entre **[a] e [b] meses**. Modalidades com tendência de alta nos últimos 12
+> meses: **[…]**. Isso é associação, não causa: veja abaixo o que isso não prova.
+
+| Hipótese | Previsão registrada | Resultado |
+|---|---|---|
+| H1: Selic ↔ inadimplência PF com defasagem | soma dos β > 0; pico entre 6 e 12 meses | _pendente_ |
+| H2: modalidades sem garantia mais sensíveis | diferença > 0 | _pendente_ |
+| H3: renda baixa com nível e sensibilidade maiores | H3a e H3b | _pendente_ |
+| H4: desemprego explica parte da associação | efeito da Selic cai, mas se mantém | _pendente_ |
+| H5: previsão melhor que o ingênuo | MAE menor, teste DM | _pendente_ |
+
+As hipóteses foram registradas **antes** de abrir os dados: [HYPOTHESES.md](HYPOTHESES.md)
+(commit `7368542`, tag `v0-preregistro`).
+
+## O que isso não prova
+
+- **Não prova que a Selic causa inadimplência.** Juros, emprego, renda e oferta de crédito se movem
+  juntos. Os modelos vão controlar algumas dessas variáveis, não todas.
+- **Não diz nada sobre um cliente ou uma instituição específicos.**
+- **Não é recomendação de política monetária nem de concessão de crédito.**
+
+## Arquitetura planejada
+
+```
+BCB SCR.data (ZIP anual)  ─┐
+BCB SGS (Selic, IPCA,      ─┤  ingestion/  ──►  data/raw/       (BRUTO: ZIP original + Parquet só-texto
+         desocupação)       │                                     + manifesto de linhagem)
+                            │
+                            └►  dbt/models/staging/      (TRATADO: tipos, nulos, harmonização V1/V2)
+                                dbt/models/intermediate/
+                                dbt/models/marts/        (ANALÍTICO: fatos e dimensões)
+                                        │
+                     ┌──────────────────┼───────────────────┐
+                analysis/ (statsmodels)  powerbi/ (modelo dimensional)  reports/ (memorando, pitch)
+```
+
+Os testes de dados ficarão no dbt (nulos, unicidade, valores aceitos, conciliação com o SGS) e rodarão
+no GitHub Actions a cada push. Decisões de arquitetura: [docs/decisoes.md](docs/decisoes.md).
+
+## Estrutura planejada
+
+Hoje existem apenas este README, a `LICENSE`, o `HYPOTHESES.md` e a pasta `docs/`. O restante entra ao longo das fases.
+
+```
+├── HYPOTHESES.md            hipóteses pré-registradas (com data via commit)
+├── docs/
+│   ├── dicionario_metricas.md   definições oficiais citadas
+│   └── decisoes.md              registro de decisões (ADRs)
+├── ingestion/               scripts de ingestão → data/raw
+├── dbt/                     camadas tratada e analítica + testes de dados
+├── analysis/                notebooks e modelos estatísticos
+├── powerbi/                 projeto Power BI (.pbip)
+├── reports/                 memorando de 1 página, pitch de 5 min (EN)
+├── tests/                   testes do código Python
+└── .github/workflows/       CI
+```
+
+## O que mudou em relação ao meu projeto anterior
+
+| No projeto Lending Club | Neste projeto |
+|---|---|
+| Fórmula financeira própria | Só métricas oficiais, com definição citada |
+| Valores com precisão falsa | Faixas e IC 95% (planejado) |
+| Conclusões causais sem teste | Hipóteses pré-registradas e linguagem de associação |
+| Carga não idempotente, sem testes de dados | Ingestão idempotente com manifesto e testes no dbt e em CI (planejado) |
+| Limitações no fim (ou ausentes) | Limitações no topo |
+
+## Fontes e licença
+
+- **SCR.data:** Banco Central do Brasil, Departamento de Monitoramento do Sistema Financeiro.
+  [Portal de dados abertos](https://dadosabertos.bcb.gov.br/dataset/scr_data) ·
+  [Metodologia V2](https://www.bcb.gov.br/pda/desig/metodologia_versao2.pdf). Licença **ODbL**:
+  bases derivadas publicadas precisam manter atribuição e a mesma licença.
+- **Séries temporais:** [SGS/BCB](https://www3.bcb.gov.br/sgspub/).
+- Código: licença [MIT](LICENSE).
+
+---
+Thiago da Silva · [LinkedIn](https://www.linkedin.com/in/thiago--dasilva/) · [GitHub](https://github.com/thiagad656)
