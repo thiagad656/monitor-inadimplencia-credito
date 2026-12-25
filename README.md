@@ -82,7 +82,7 @@ no GitHub Actions a cada push. Decisões de arquitetura: [docs/decisoes.md](docs
 
 ## Estrutura planejada
 
-Hoje existem apenas este README, a `LICENSE`, o `HYPOTHESES.md` e a pasta `docs/`. O restante entra ao longo das fases.
+Hoje existem este README, a `LICENSE`, o `HYPOTHESES.md`, a pasta `docs/` e a ingestão do SCR.data (`ingestion/` e `tests/`). O restante entra ao longo das fases.
 
 ```
 ├── HYPOTHESES.md            hipóteses pré-registradas (com data via commit)
@@ -97,6 +97,20 @@ Hoje existem apenas este README, a `LICENSE`, o `HYPOTHESES.md` e a pasta `docs/
 ├── tests/                   testes do código Python
 └── .github/workflows/       CI
 ```
+
+## Como rodar a ingestão
+
+No PowerShell, na raiz do repositório:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python ingestion/ingerir_scr_data.py --desde 2026   # teste com um ano só
+.venv\Scripts\python ingestion/ingerir_scr_data.py                # série completa, cerca de 6 GB em disco
+.venv\Scripts\python -m pytest                                    # testes, sem internet
+```
+
+Os dados vão para `data/raw/`, fora do Git. Só o `manifesto.csv` é versionado.
 
 ## O que mudou em relação ao meu projeto anterior
 
