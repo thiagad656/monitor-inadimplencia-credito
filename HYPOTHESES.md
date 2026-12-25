@@ -10,7 +10,7 @@
 |---|---|
 | Autor | Thiago da Silva |
 | Data do registro | 2026-12-24 |
-| Commit do registro | a preencher no commit seguinte (tag `v0-preregistro`) |
+| Commit do registro | 7368542 (tag `v0-preregistro`) |
 | Data de corte dos dados | último mês disponível no SCR.data na data da primeira ingestão completa |
 
 ## O que eu já sabia antes de registrar
