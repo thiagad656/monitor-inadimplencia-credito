@@ -41,7 +41,7 @@ Fonte principal: **Metodologia do SCR.data, Versão 2**:
 | Inadimplência da carteira de crédito, PJ, total | 21083 | conciliação | ✅ conferido |
 | Inadimplência da carteira de crédito, total | 21082 | conciliação | ✅ conferido |
 | Inadimplência, recursos livres, PF | 21112 | análise de sensibilidade | ✅ conferido |
-| Selic acumulada no mês, anualizada (base 252) | 4189 | variável explicativa | ⏳ conferir |
+| Selic acumulada no mês, anualizada (base 252) | 4189 | variável explicativa | ✅ conferido no portal de dados abertos |
 | IPCA acumulado em 12 meses | 13522 | controle | ⏳ conferir |
 | Taxa de desocupação (PNAD Contínua) | 24369 | controle | ⏳ conferir |
 
