@@ -3,7 +3,7 @@
 Análise estatística da inadimplência do crédito no Brasil a partir do **SCR.data** (Banco Central).
 O plano prevê camadas testadas em dbt, modelos de defasagem em Python e dashboard em Power BI.
 
-> **Status:** 🚧 Fase 1 de 5: Ingestão completa da Versão 2 do SCR.data concluída, de julho de 2012 a outubro de 2026. Próximo passo: ingestão das séries do SGS.
+> **Status:** 🚧 Fase 1 de 5 concluída: hipóteses registradas e dados brutos ingeridos (SCR.data Versão 2, de julho de 2012 a outubro de 2026, e séries do SGS). Próximo passo: fase 2, tratamento e testes com dbt.
 
 ---
 
@@ -17,7 +17,7 @@ Este projeto mede **associações em dados agregados**. Antes de interpretar qua
    - até mai/2016, entravam operações acima de R$ 1.000; a partir de jun/2016, acima de R$ 200;
    - a partir de jan/2025, o ativo problemático passa a contar só as operações que a instituição
      classifica como tal, e a Res. CMN 4.966 entra em vigor;
-   - a Versão 1 do SCR.data parou em jun/2025. A Versão 2 tem outro leiaute de colunas.
+   - a Versão 1 do SCR.data não é usada aqui: tem outro leiaute de colunas, e os arquivos vão só até dez/2025 (o portal informa jun/2025).
 3. **Sigilo e agrupamento:** recortes com poucas operações são agrupados em "Outros créditos", e
    contagens de até 15 operações aparecem como `<= 15`. Por isso, somas por modalidade podem não
    bater com o total do sistema.
