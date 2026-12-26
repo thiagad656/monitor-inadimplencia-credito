@@ -3,7 +3,7 @@
 Análise estatística da inadimplência do crédito no Brasil a partir do **SCR.data** (Banco Central).
 O plano prevê camadas testadas em dbt, modelos de defasagem em Python e dashboard em Power BI.
 
-> **Status:** 🚧 Fase 1 de 5: hipóteses, métricas e decisões registradas. Próximo passo: ingestão da camada bruta.
+> **Status:** 🚧 Fase 1 de 5: Ingestão completa da Versão 2 do SCR.data concluída, de julho de 2012 a outubro de 2026. Próximo passo: ingestão das séries do SGS.
 
 ---
 
