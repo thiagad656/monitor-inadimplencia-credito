@@ -1,0 +1,8 @@
+# Dados brutos ficam fora do Git; só o manifesto é versionado
+data/raw/*
+!data/raw/manifesto.csv
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
