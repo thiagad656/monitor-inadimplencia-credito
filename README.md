@@ -82,7 +82,7 @@ no GitHub Actions a cada push. Decisões de arquitetura: [docs/decisoes.md](docs
 
 ## Estrutura planejada
 
-Hoje existem este README, a `LICENSE`, o `HYPOTHESES.md`, a pasta `docs/` e a ingestão do SCR.data (`ingestion/` e `tests/`). O restante entra ao longo das fases.
+Hoje existem este README, a `LICENSE`, o `HYPOTHESES.md`, a pasta `docs/` e a ingestão do SCR.data e do SGS (`ingestion/` e `tests/`). O restante entra ao longo das fases.
 
 ```
 ├── HYPOTHESES.md            hipóteses pré-registradas (com data via commit)
@@ -107,10 +107,14 @@ python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 .venv\Scripts\python ingestion/ingerir_scr_data.py --desde 2026   # teste com um ano só
 .venv\Scripts\python ingestion/ingerir_scr_data.py                # série completa, cerca de 6 GB em disco
+.venv\Scripts\python ingestion/ingerir_sgs.py                     # séries do SGS, poucos segundos
 .venv\Scripts\python -m pytest                                    # testes, sem internet
 ```
 
 Os dados vão para `data/raw/`, fora do Git. Só o `manifesto.csv` é versionado.
+
+As séries do SGS ganham a coluna `_parcial`: `sim` quando o período ainda não tinha terminado no dia do
+download. Esses valores não entram no modelo ([dicionário](docs/dicionario_metricas.md)).
 
 ## O que mudou em relação ao meu projeto anterior
 
