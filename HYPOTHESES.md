@@ -163,4 +163,4 @@ destas opções: **Confirmada**, **Refutada** ou **Inconclusiva**, com o número
 
 | Data | O que mudou | Por quê | Impacto nas conclusões |
 |---|---|---|---|
-| | | | |
+| 2026-12-26 | A H4 passa a ser comparada com a H1 reestimada nos mesmos meses. A H1 principal continua com a série toda. | A série de desocupação (SGS 24369) só começa em mar/2012. Com até 18 meses de defasagem, a H4 perde os primeiros meses, e uma diferença para a H1 poderia vir do período, não do desemprego. | Nenhum resultado tinha sido calculado. O critério "o valor cair" da H4 usa a H1 dos mesmos meses. A conclusão da H1 não muda. |
