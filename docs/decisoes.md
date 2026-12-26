@@ -76,3 +76,18 @@ nova ADR que substitui a anterior.
   por exemplo marcando as decisões do Copom, para o público reconhecer o número do noticiário.
 - **Consequências:** o modelo usa um valor por mês sem precisar de média artificial. O dashboard
   mostra duas taxas próximas, mas diferentes, e isso precisa estar explicado na legenda.
+
+## ADR-007: Só a Versão 2 do SCR.data, a partir de julho de 2012
+
+- **Data:** 2026-12-26
+- **Contexto:** a ADR-001 previa ingerir também a V1 se a V2 não cobrisse o histórico desde 2012.
+  Os arquivos mostraram que a V2 começa em jul/2012 e que a V1 tem dados desde jan/2012. As duas
+  versões têm leiautes e definições diferentes. Emendar as duas poderia criar um degrau artificial
+  em jul/2012 e levar à conclusão errada de que a inadimplência mudou de repente.
+- **Decisão:** usar somente a V2, com a série a partir de jul/2012. Esta ADR substitui o trecho da
+  ADR-001 sobre completar o histórico com a V1. A janela segue a definida no `HYPOTHESES.md`, que
+  começa no primeiro mês da V2.
+- **Alternativa descartada:** completar jan a jun/2012 com a V1 e harmonizar no dbt.
+- **Consequências:** a série perde 6 meses de histórico, mas toda ela vem de uma única fonte, sem
+  emenda entre versões. As quebras que existem dentro da própria V2 continuam (limite de R$ 200 a
+  partir de jun/2016 e ativo problemático a partir de jan/2025) e seguem listadas nas limitações.
