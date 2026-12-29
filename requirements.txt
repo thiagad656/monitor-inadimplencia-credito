@@ -1,3 +1,6 @@
 pyarrow
 requests
 pytest
+# dbt 1.11 de propósito: o 1.12 baixa um componente experimental durante a instalação.
+dbt-core>=1.11,<1.12
+dbt-duckdb>=1.12,<2

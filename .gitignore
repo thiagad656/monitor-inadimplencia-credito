@@ -6,3 +6,9 @@ data/raw/*
 .venv/
 __pycache__/
 .pytest_cache/
+
+# dbt e DuckDB: tudo aqui é gerado de novo a partir de data/raw
+dbt/target/
+logs/
+*.duckdb
+*.duckdb.wal

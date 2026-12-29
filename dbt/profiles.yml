@@ -1,0 +1,9 @@
+# Conexão com o banco. Pode ficar no Git porque o DuckDB é um arquivo local, sem usuário nem senha.
+# Os caminhos partem da pasta dbt/, por isso os comandos do dbt rodam de dentro dela.
+monitor_inadimplencia:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ../data/monitor.duckdb  # criado na primeira execução, fora do Git
+      threads: 1  # um modelo por vez; o DuckDB já usa todos os núcleos dentro de cada um
