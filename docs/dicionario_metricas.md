@@ -42,8 +42,8 @@ Fonte principal: **Metodologia do SCR.data, Versão 2**:
 | Inadimplência da carteira de crédito, total | 21082 | conciliação | ✅ conferido |
 | Inadimplência, recursos livres, PF | 21112 | análise de sensibilidade | ✅ conferido |
 | Selic acumulada no mês, anualizada (base 252) | 4189 | variável explicativa | ✅ conferido no portal de dados abertos |
-| IPCA acumulado em 12 meses | 13522 | controle | ⏳ conferir |
-| Taxa de desocupação (PNAD Contínua) | 24369 | controle | ⏳ conferir |
+| IPCA acumulado em 12 meses | 13522 | controle | ✅ conferido |
+| Taxa de desocupação (PNAD Contínua) | 24369 | controle | ✅ conferido |
 
 ### Prazos de divulgação e defasagens
 
@@ -58,6 +58,8 @@ exata varia de mês para mês.
 
 **Regra do backtest:** em cada mês simulado, o modelo só usa dados cujo mês de referência já terminou
 e cuja data de publicação já tinha passado naquela data simulada.
+
+Folga da taxa de desocupação (24369): simulando sempre o fim do mês, o backtest usa o dado de 2 meses antes. A folga de 2 meses evita que o backtest use dados que ainda não existiam na data simulada. O prazo típico de divulgação é de cerca de 30 dias, e a ficha do SGS fala em cerca de 50, mas atrasos podem acontecer; com a folga, o resultado fica mais fiel ao que o modelo conseguiria na vida real.
 
 **Na ingestão:** cada valor é gravado com o mês de referência e a data do download. Se o download
 aconteceu antes do fim do mês de referência, o valor é parcial e não entra no modelo.
