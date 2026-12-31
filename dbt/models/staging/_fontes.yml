@@ -1,0 +1,60 @@
+# Fontes: os Parquets que a ingestão grava em data/raw/parquet.
+# O dbt não copia nem altera estes arquivos; só passa a conhecê-los por um nome.
+# Nos modelos, use {{ source('bruto', 'scr_data') }} no lugar do caminho.
+#
+# Não é preciso filtrar pelo manifesto: a ingestão deixa em parquet/ só a versão vigente
+# de cada arquivo. As versões antigas ficam em data/raw/zip e data/raw/json.
+version: 2
+
+sources:
+  - name: bruto
+    description: Camada bruta, com todas as colunas em texto, como vieram do Banco Central (ADR-002).
+    tables:
+      - name: scr_data
+        description: >
+          SCR.data, Versão 2 (ADR-007). Um Parquet por mês. Cada linha é uma combinação de
+          UF, segmento, cliente, ocupação, porte, modalidade e demais recortes naquele mês.
+        config:
+          # hive_partitioning transforma a pasta ano=2026 na coluna `ano`.
+          external_location: "read_parquet('../data/raw/parquet/v2/*/*.parquet', hive_partitioning = true)"
+        columns:
+          - name: data_base
+            description: Mês de referência.
+          - name: numero_de_operacoes
+            description: Quantidade de operações no recorte.
+          - name: carteira_ativa
+            description: Carteira a vencer mais carteira vencida.
+          - name: carteira_inadimplencia
+            description: Carteira das operações com alguma parcela vencida há mais de 90 dias.
+          - name: ativo_problematico
+            description: Definição muda em jan/2025; ver o dicionário de métricas.
+          - name: ano
+            description: Ano do arquivo, tirado do nome da pasta. Filtrar por ele evita ler a série toda.
+          - name: _arquivo_csv
+            description: CSV de origem da linha.
+          - name: _zip_sha256
+            description: >
+              Hash do ZIP de onde a linha saiu. Se o BCB republica o ano e este mês não muda, o Parquet
+              não é reescrito e mantém o hash do ZIP anterior, que no manifesto está com vigente = não.
+          - name: _ingerido_em
+            description: Momento da conversão para Parquet, em UTC.
+
+      - name: sgs
+        description: >
+          Séries do SGS, todas empilhadas. Cada linha é o valor de uma série em uma data;
+          `_codigo_sgs` diz qual é a série.
+        config:
+          external_location: "read_parquet('../data/raw/parquet/sgs/*.parquet')"
+        columns:
+          - name: data
+            description: Mês de referência (dia, no caso da série 432).
+          - name: valor
+            description: Valor da série, na unidade própria de cada uma.
+          - name: _codigo_sgs
+            description: Código da série no SGS; ver o dicionário de métricas.
+          - name: _parcial
+            description: "`sim` se o período ainda não tinha terminado no dia do download; senão, `não`."
+          - name: _baixado_em
+            description: Momento do download, em UTC.
+          - name: _json_sha256
+            description: Hash do JSON de origem, o mesmo que está no manifesto.

@@ -1,0 +1,16 @@
+# Identidade do projeto dbt. A presença deste arquivo é o que faz a pasta ser um projeto dbt.
+name: monitor_inadimplencia
+version: "1.0"
+config-version: 2
+
+# Qual conexão usar. O nome precisa ser igual ao que está no profiles.yml.
+profile: monitor_inadimplencia
+
+# Onde ficam os modelos SQL e as descrições das fontes.
+model-paths: ["models"]
+
+# Pastas geradas pelo dbt, apagadas por `dbt clean`.
+clean-targets: ["target"]
+
+flags:
+  send_anonymous_usage_stats: false

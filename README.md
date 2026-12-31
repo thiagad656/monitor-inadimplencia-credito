@@ -3,7 +3,7 @@
 Análise estatística da inadimplência do crédito no Brasil a partir do **SCR.data** (Banco Central).
 O plano prevê camadas testadas em dbt, modelos de defasagem em Python e dashboard em Power BI.
 
-> **Status:** 🚧 Fase 1 de 5 concluída: hipóteses registradas e dados brutos ingeridos (SCR.data Versão 2, de julho de 2012 a outubro de 2026, e séries do SGS). Próximo passo: fase 2, tratamento e testes com dbt.
+> **Status:** 🚧 Fase 1 de 5 concluída: hipóteses registradas e dados brutos ingeridos (SCR.data Versão 2, de julho de 2012 a outubro de 2026, e séries do SGS). Fase 2 em andamento: dbt configurado e fontes declaradas; próximo passo, os modelos de staging.
 
 ---
 
@@ -69,7 +69,7 @@ BCB SCR.data (ZIP anual)  ─┐
 BCB SGS (Selic, IPCA,      ─┤  ingestion/  ──►  data/raw/       (BRUTO: ZIP original + Parquet só-texto
          desocupação)       │                                     + manifesto de linhagem)
                             │
-                            └►  dbt/models/staging/      (TRATADO: tipos, nulos, harmonização V1/V2)
+                            └►  dbt/models/staging/      (TRATADO: tipos, nulos)
                                 dbt/models/intermediate/
                                 dbt/models/marts/        (ANALÍTICO: fatos e dimensões)
                                         │
@@ -82,7 +82,7 @@ no GitHub Actions a cada push. Decisões de arquitetura: [docs/decisoes.md](docs
 
 ## Estrutura planejada
 
-Hoje existem este README, a `LICENSE`, o `HYPOTHESES.md`, a pasta `docs/` e a ingestão do SCR.data e do SGS (`ingestion/` e `tests/`). O restante entra ao longo das fases.
+Hoje existem este README, a `LICENSE`, o `HYPOTHESES.md`, a pasta `docs/`, a ingestão do SCR.data e do SGS (`ingestion/` e `tests/`) e a configuração do dbt com as fontes (`dbt/`). O restante entra ao longo das fases.
 
 ```
 ├── HYPOTHESES.md            hipóteses pré-registradas (com data via commit)
@@ -115,6 +115,20 @@ Os dados vão para `data/raw/`, fora do Git. Só o `manifesto.csv` é versionado
 
 As séries do SGS ganham a coluna `_parcial`: `sim` quando o período ainda não tinha terminado no dia do
 download. Esses valores não entram no modelo ([dicionário](docs/dicionario_metricas.md)).
+
+## Como rodar o dbt
+
+Depois da ingestão, de dentro da pasta `dbt/` (os caminhos dos dados partem dela):
+
+```powershell
+.venv\Scripts\python -m pip install -r requirements.txt   # na raiz, só na primeira vez
+cd dbt
+..\.venv\Scripts\dbt debug   # confere a configuração e a conexão
+..\.venv\Scripts\dbt ls --resource-type source   # lista as fontes declaradas
+```
+
+O dbt lê os Parquets de `data/raw/parquet` direto, sem copiar. O banco fica em `data/monitor.duckdb`,
+fora do Git.
 
 ## O que mudou em relação ao meu projeto anterior
 
