@@ -18,9 +18,11 @@ Este projeto mede **associações em dados agregados**. Antes de interpretar qua
    - a partir de jan/2025, o ativo problemático passa a contar só as operações que a instituição
      classifica como tal, e a Res. CMN 4.966 entra em vigor;
    - a Versão 1 do SCR.data não é usada aqui: tem outro leiaute de colunas, e os arquivos vão só até dez/2025 (o portal informa jun/2025).
-3. **Sigilo e agrupamento:** recortes com poucas operações são agrupados em "Outros créditos", e
-   contagens de até 15 operações aparecem como `<= 15`. Por isso, somas por modalidade podem não
-   bater com o total do sistema.
+3. **Número de operações incompleto:** em 27,4% das linhas, `numero_de_operacoes` vem como `-1`, sem
+   explicação na metodologia da Versão 2. Aqui vira nulo, com uma coluna de aviso, então totais de
+   operações ficam subestimados. A metodologia da Versão 1 também diz que recortes com poucas operações
+   são agrupados em "Outros créditos"; a da Versão 2 não confirma isso. Se ainda valer, somas por
+   modalidade podem não bater com o total do sistema.
 4. **O SCR.data pode divergir de outras publicações do BCB** (por exemplo, a série SGS 21084). A
    conciliação neste projeto usará uma **tolerância declarada**, não igualdade exata
    ([dicionário](docs/dicionario_metricas.md)).

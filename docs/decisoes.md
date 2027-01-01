@@ -30,6 +30,8 @@ nova ADR que substitui a anterior.
   `_ingerido_em`). Toda conversão de tipo acontece no `staging` do dbt, com testes.
 - **Consequências:** a camada bruta pode ser reconstruída a partir dos ZIPs a qualquer momento, e
   cada regra de limpeza fica visível e versionada em SQL.
+- **Nota (2027-01-01):** o exemplo `<= 15` do contexto vem da metodologia da V1. Na V2, usada no projeto
+  (ADR-007), ele não aparece; o que aparece é `-1`, sem explicação oficial. A decisão não muda.
 
 ## ADR-003: Idempotência por impressão digital do ZIP e CRC de cada CSV
 

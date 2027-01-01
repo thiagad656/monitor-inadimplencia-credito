@@ -17,7 +17,7 @@ Fonte principal: **Metodologia do SCR.data, Versão 2**:
 | Carteira inadimplida | `carteira_inadimplencia` | carteira (a vencer + vencida) das operações com pelo menos uma parcela vencida há mais de 90 dias | oficial |
 | **Inadimplência** | Σ `carteira_inadimplencia` / Σ `carteira_ativa` | carteira com parcela vencida há mais de 90 dias ÷ carteira total | oficial (**métrica principal**) |
 | Ativo problemático | Σ `ativo_problematico` / Σ `carteira_ativa` | operações vencidas há mais de 90 dias + operações com indícios de que a obrigação não será integralmente honrada. **A partir de jan/2025**, só operações que a IF classifica como ativo problemático (característica especial 19) | oficial (**secundária**: tem quebra em 2025) |
-| Número de operações | `numero_de_operacoes` | quantidade de operações no recorte; valores de até 15 aparecem como `<= 15` | oficial |
+| Número de operações | `numero_de_operacoes` | quantidade de operações no recorte; `-1` indica quantidade não informada | oficial |
 
 ### Regras de agregação
 
@@ -28,8 +28,11 @@ Fonte principal: **Metodologia do SCR.data, Versão 2**:
   Variações são reportadas em **pontos percentuais (p.p.)**, não em "%".
 - **Valores monetários:** exibidos em R$ bilhões com no máximo 1 casa decimal. A precisão exibida
   nunca é maior que a incerteza.
-- **`<= 15`:** vira nulo em `numero_de_operacoes_num`, com a flag `operacoes_suprimidas = true`. Não
-  se imputa nenhum valor.
+- **`-1` em `numero_de_operacoes`:** vira nulo em `numero_de_operacoes_num`, com a flag
+  `operacoes_nao_informadas = true`. Não se imputa nenhum valor. Aparece em 27,4% das linhas da V2
+  (jul/2012 a out/2026). A metodologia da V2 não explica o código; sigilo é só hipótese, já que valores
+  de 1 a 15 aparecem normalmente. A regra anterior, `<= 15`, era da metodologia da V1 e não ocorre na
+  V2 (corrigido em 2027-01-01).
 
 ## Séries complementares (SGS/BCB)
 
