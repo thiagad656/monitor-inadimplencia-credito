@@ -140,8 +140,47 @@ models:
       - name: _ingerido_em
         description: Momento da conversão para Parquet, em UTC.
 
-# Exemplo pequeno, com dados inventados: entra texto como o do BCB, sai a linha tratada.
-# Testa a regra em si, sem depender dos dados reais.
+  - name: stg_sgs
+    description: >
+      Séries do SGS tratadas: uma linha por série e período encerrado. Valores parciais e datas futuras ficam
+      de fora. É uma view, como stg_scr_data. Filtre sempre por `serie`: as oito estão empilhadas.
+    config:
+      materialized: view
+    columns:
+      - name: codigo_sgs
+        description: Código da série no SGS; ver o dicionário de métricas.
+        data_tests:
+          - accepted_values:
+              name: sgs_valores_aceitos_codigo
+              arguments:
+                values: [432, 4189, 13522, 21082, 21083, 21084, 21112, 24369]
+                quote: false
+      - name: serie
+        description: >
+          Nome curto da série: selic_mes (4189), selic_meta (432, só dashboard, ADR-006), ipca_12m (13522),
+          desocupacao (24369), inadimplencia_total (21082), inadimplencia_pj (21083), inadimplencia_pf (21084)
+          e inadimplencia_pf_livres (21112).
+      - name: frequencia
+        description: mensal, ou diaria na selic_meta.
+      - name: data_base
+        description: >
+          Último dia do período: o fim do mês nas séries mensais, o próprio dia na diária. É a coluna para
+          juntar com stg_scr_data.
+      - name: valor_pct
+        description: >
+          Valor publicado, em percentual (13.25 é 13,25%); na Selic, ao ano. As taxas calculadas do SCR.data
+          ficam em proporção (0 a 1), então é preciso igualar as unidades antes de comparar.
+      - name: data_sgs
+        description: Data como o SGS publica, no primeiro dia do mês nas séries mensais. Serve para conferir no site.
+      - name: _arquivo_json
+        description: Arquivo de origem da linha, como está no manifesto.
+      - name: _json_sha256
+        description: Hash do JSON de origem, o mesmo que está no manifesto.
+      - name: _baixado_em
+        description: Momento do download, em UTC.
+
+# Exemplos pequenos, com dados inventados: entra texto como o do BCB, sai a linha tratada.
+# Testam a regra em si, sem depender dos dados reais.
 unit_tests:
   - name: scr_regras_de_limpeza
     description: -1 vira nulo com aviso, 15 continua 15, vírgula vira ponto e o nome perde o que sobra.
@@ -179,3 +218,28 @@ unit_tests:
           operacoes_nao_informadas: false
           carteira_ativa: 0.10
           submodalidade: Financiamento habitacional - exceto SFH
+
+  - name: sgs_regras_de_limpeza
+    description: O mês vai para o último dia, o dia fica como está, e período não encerrado sai.
+    model: stg_sgs
+    given:
+      - input: source('bruto', 'sgs')
+        format: sql
+        rows: |
+          select
+              *,
+              'exemplo.json' as _arquivo_json, 'abc' as _json_sha256,
+              '2026-12-26T21:00:00+00:00' as _baixado_em
+          from (
+              values
+                  ('13522', '01/02/2024', '-0.5', 'não'),   -- fevereiro de ano bissexto, valor negativo
+                  ('4189', '01/10/2026', '10.25', 'não'),   -- 1º de outubro, não 10 de janeiro
+                  ('4189', '01/12/2026', '11.00', 'sim'),   -- mês em andamento: sai
+                  ('432', '25/12/2026', '12.00', 'não'),
+                  ('432', '27/01/2027', '12.00', 'sim')     -- data futura: sai
+          ) as t (_codigo_sgs, data, valor, _parcial)
+    expect:
+      rows:
+        - {codigo_sgs: 13522, serie: ipca_12m, data_base: 2024-02-29, valor_pct: -0.50}
+        - {codigo_sgs: 4189, serie: selic_mes, data_base: 2026-10-31, valor_pct: 10.25}
+        - {codigo_sgs: 432, serie: selic_meta, data_base: 2026-12-25, valor_pct: 12.00}

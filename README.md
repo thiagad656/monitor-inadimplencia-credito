@@ -3,7 +3,7 @@
 Análise estatística da inadimplência do crédito no Brasil a partir do **SCR.data** (Banco Central).
 O plano prevê camadas testadas em dbt, modelos de defasagem em Python e dashboard em Power BI.
 
-> **Status:** 🚧 Fase 1 de 5 concluída: hipóteses registradas e dados brutos ingeridos (SCR.data Versão 2, de julho de 2012 a outubro de 2026, e séries do SGS). Fase 2 em andamento: staging do SCR.data pronto, com testes de qualidade; próximo passo, o staging das séries do SGS.
+> **Status:** 🚧 Fase 1 de 5 concluída: hipóteses registradas e dados brutos ingeridos (SCR.data Versão 2, de julho de 2012 a outubro de 2026, e séries do SGS). Fase 2 em andamento: staging do SCR.data e das séries do SGS prontos, com testes de qualidade; próximo passo, a camada intermediária.
 
 ---
 
@@ -84,7 +84,7 @@ no GitHub Actions a cada push. Decisões de arquitetura: [docs/decisoes.md](docs
 
 ## Estrutura planejada
 
-Hoje existem este README, a `LICENSE`, o `HYPOTHESES.md`, a pasta `docs/`, a ingestão do SCR.data e do SGS (`ingestion/` e `tests/`) e o dbt com as fontes e o staging do SCR.data (`dbt/`). O restante entra ao longo das fases.
+Hoje existem este README, a `LICENSE`, o `HYPOTHESES.md`, a pasta `docs/`, a ingestão do SCR.data e do SGS (`ingestion/` e `tests/`) e o dbt com as fontes e o staging dos dois conjuntos (`dbt/`). O restante entra ao longo das fases.
 
 ```
 ├── HYPOTHESES.md            hipóteses pré-registradas (com data via commit)
