@@ -93,3 +93,28 @@ nova ADR que substitui a anterior.
 - **Consequências:** a série perde 6 meses de histórico, mas toda ela vem de uma única fonte, sem
   emenda entre versões. As quebras que existem dentro da própria V2 continuam (limite de R$ 200 a
   partir de jun/2016 e ativo problemático a partir de jan/2025) e seguem listadas nas limitações.
+
+## ADR-008: Limites de aviso e de erro para a diferença na carteira ativa
+
+- **Data:** 2027-01-02
+- **Contexto:** a metodologia da V2 define `carteira_ativa` como `carteira_a_vencer` + `carteira_vencida`.
+  Nos arquivos do BCB, essa conta não fecha em 25.324 das 44.013.161 linhas, todas até dez/2016, menos
+  uma de dez/2024. A carteira ativa publicada é sempre a menor das duas. No pior mês (abr/2016), a
+  diferença soma 0,0023% da carteira.
+- **Não é arredondamento:** com duas casas decimais, três valores arredondados explicam no máximo 1,5
+  centavo por linha. Só 12 das 25.324 linhas cabem nisso; a diferença mediana é de R$ 5.269,54 e a maior,
+  de R$ 20,7 milhões. A origem é outra, e a metodologia não a explica. A causa fica em aberto.
+- **Decisão:** manter a `carteira_ativa` como o BCB publica e testar a diferença de cada mês, em % da
+  carteira do mês, com dois limites: **aviso acima de 0,005%** e **erro acima de 0,01%**.
+- **Como os limites foram escolhidos:** **depois** de ver a diferença, não antes. São cerca de 2 e 4 vezes
+  o pior mês. Não há tolerância oficial do BCB para essa conta; é uma escolha do projeto. Os limites servem
+  para notar se uma republicação piorar a diferença, não para provar que os dados estão certos.
+- **Alternativas descartadas:** tolerância zero, que falharia sempre por um problema da fonte; limite em
+  reais, que perde o sentido conforme a carteira cresce; recalcular a carteira ativa, que trocaria a
+  métrica oficial por uma própria.
+- **Consequências:** no `dbt build`, o aviso aparece como `WARN` e não para nada; o erro faz o comando
+  falhar e impede a criação dos modelos que dependem deste. Se um deles aparecer, a causa é investigada;
+  o limite não é aumentado para o teste passar. O teste olha o mês inteiro: em recortes menores a diferença pesa mais, até 0,31% da carteira no pior caso de PF por
+  submodalidade (nov/2015). Mesmo aí, usar a soma das partes levaria uma inadimplência de 5,00% a 4,98%.
+- **Não confundir** com a tolerância de 0,2 p.p. da conciliação com a série SGS 21084, que foi definida
+  antes de rodar o teste e está no dicionário de métricas.

@@ -9,6 +9,20 @@ models:
       da camada bruta. É uma view: não ocupa disco e lê os Parquets a cada consulta.
     config:
       materialized: view
+    # Mesma conta, dois limites (ADR-008): o aviso mostra que a diferença cresceu; o erro faz o build falhar.
+    data_tests:
+      - diferenca_carteira_ativa:
+          name: scr_carteira_ativa_aviso
+          arguments:
+            limite_pct: 0.005
+          config:
+            severity: warn
+      - diferenca_carteira_ativa:
+          name: scr_carteira_ativa_erro
+          arguments:
+            limite_pct: 0.01
+          config:
+            severity: error
     columns:
       - name: data_base
         description: Mês de referência, no último dia do mês.
