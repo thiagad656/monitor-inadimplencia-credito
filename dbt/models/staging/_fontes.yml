@@ -56,5 +56,7 @@ sources:
             description: "`sim` se o período ainda não tinha terminado no dia do download; senão, `não`."
           - name: _baixado_em
             description: Momento do download, em UTC.
+          - name: _arquivo_json
+            description: Nome do arquivo no manifesto. A série 432 vem em dois.
           - name: _json_sha256
             description: Hash do JSON de origem, o mesmo que está no manifesto.
