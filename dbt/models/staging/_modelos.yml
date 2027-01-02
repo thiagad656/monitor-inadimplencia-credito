@@ -1,0 +1,167 @@
+# Modelos do staging: descrição das colunas, listas de valores aceitos e exemplo de entrada e saída.
+# Os testes que comparam colunas ou camadas ficam em dbt/tests/, um arquivo por pergunta.
+version: 2
+
+models:
+  - name: stg_scr_data
+    description: >
+      SCR.data tratado: tipos convertidos, -1 como nulo e nomes de submodalidade limpos. Mesmas linhas
+      da camada bruta. É uma view: não ocupa disco e lê os Parquets a cada consulta.
+    config:
+      materialized: view
+    columns:
+      - name: data_base
+        description: Mês de referência, no último dia do mês.
+      - name: ano
+        description: Ano da pasta de origem. Filtrar por ele evita ler a série toda.
+      - name: uf
+        description: Unidade da federação.
+        data_tests:
+          - accepted_values:
+              name: scr_valores_aceitos_uf
+              arguments:
+                values: [AC, AL, AM, AP, BA, CE, DF, ES, GO, MA, MG, MS, MT, PA, PB, PE, PI, PR,
+                         RJ, RN, RO, RR, RS, SC, SE, SP, TO]
+      - name: segmento
+        description: Tipo de instituição financeira.
+        data_tests:
+          - accepted_values:
+              name: scr_valores_aceitos_segmento
+              arguments:
+                values:
+                  - Arrendamento
+                  - Banco
+                  - Cooperativa
+                  - Desenvolvimento/Fomento
+                  - Financeira
+                  - Fintech
+                  - Instituição de pagamento
+                  - Outros
+      - name: cliente
+        description: PF (pessoa física) ou PJ (pessoa jurídica).
+        data_tests:
+          - accepted_values:
+              name: scr_valores_aceitos_cliente
+              arguments:
+                values: [PF, PJ]
+      - name: cnae_ocupacao
+        description: Ocupação (PF) ou setor de atividade (PJ).
+      - name: porte
+        description: Faixa de renda em salários mínimos (PF) ou porte da empresa (PJ). Usado na H3.
+        data_tests:
+          - accepted_values:
+              name: scr_valores_aceitos_porte
+              arguments:
+                values:
+                  - Sem rendimento
+                  - Até 1 salário mínimo
+                  - Mais de 1 a 2 salários mínimos
+                  - Mais de 2 a 3 salários mínimos
+                  - Mais de 3 a 5 salários mínimos
+                  - Mais de 5 a 10 salários mínimos
+                  - Mais de 10 a 20 salários mínimos
+                  - Acima de 20 salários mínimos
+                  - Micro
+                  - Pequeno
+                  - Médio
+                  - Grande
+                  - Indisponível
+      - name: modalidade
+        description: Grupo da operação de crédito.
+        data_tests:
+          - accepted_values:
+              name: scr_valores_aceitos_modalidade
+              arguments:
+                values:
+                  - Adiantamentos a depositantes
+                  - Direitos creditórios descontados
+                  - Empréstimos
+                  - Financiamentos
+                  - Financiamentos com interveniência
+                  - Financiamentos de infraestrutura e desenvolvimento
+                  - Financiamentos de títulos e valores mobiliários
+                  - Financiamentos imobiliários
+                  # os dois espaços depois de "rurais" vêm da fonte
+                  - "Financiamentos rurais  (ex-financiamentos rurais e agroindustriais)"
+                  - Financiamentos à exportação
+                  - Financiamentos à importação
+                  - Operações de arrendamento
+                  - Outros créditos
+      - name: submodalidade
+        description: >
+          Detalhe da modalidade, usado na H2. Sem espaços nas pontas e com hífen no lugar de um caractere
+          invisível da fonte. Sem lista fechada de valores: o BCB muda os nomes ao longo da série.
+      - name: origem
+        description: Recursos com ou sem destinação específica.
+        data_tests:
+          - accepted_values:
+              name: scr_valores_aceitos_origem
+              arguments:
+                values: [Com destinação específica, Sem destinação específica]
+      - name: indexador
+        description: Tipo de taxa do contrato.
+        data_tests:
+          - accepted_values:
+              name: scr_valores_aceitos_indexador
+              arguments:
+                values: [Flutuantes, Outros indexadores, Prefixado, Pós-fixado, TCR/TRFC, Índices de preços]
+      - name: numero_de_operacoes_num
+        description: Quantidade de operações no recorte. Nulo quando a fonte traz -1.
+      - name: operacoes_nao_informadas
+        description: Verdadeiro quando a fonte traz -1. A metodologia da V2 não explica o código.
+      - name: carteira_a_vencer
+        description: Soma das seis faixas a_vencer_*.
+      - name: carteira_vencida
+        description: Soma das duas faixas vencido_*.
+      - name: carteira_ativa
+        description: Carteira a vencer mais carteira vencida. Valor publicado pelo BCB, não recalculado.
+      - name: carteira_inadimplencia
+        description: Carteira das operações com alguma parcela vencida há mais de 90 dias.
+      - name: ativo_problematico
+        description: Definição muda em jan/2025; ver o dicionário de métricas.
+      - name: _arquivo_csv
+        description: CSV de origem da linha.
+      - name: _zip_sha256
+        description: Hash do ZIP de onde a linha saiu; ver a observação em _fontes.yml.
+      - name: _ingerido_em
+        description: Momento da conversão para Parquet, em UTC.
+
+# Exemplo pequeno, com dados inventados: entra texto como o do BCB, sai a linha tratada.
+# Testa a regra em si, sem depender dos dados reais.
+unit_tests:
+  - name: scr_regras_de_limpeza
+    description: -1 vira nulo com aviso, 15 continua 15, vírgula vira ponto e o nome perde o que sobra.
+    model: stg_scr_data
+    given:
+      - input: source('bruto', 'scr_data')
+        # Em SQL porque o dbt não consegue descobrir sozinho as colunas de um Parquet externo.
+        format: sql
+        rows: |
+          with linha as (
+              select
+                  '2026-10-31' as data_base, 2026 as ano, 'SP' as uf, 'Banco' as segmento, 'PF' as cliente,
+                  'Outros' as cnae_ocupacao, 'Indisponível' as porte, 'Empréstimos' as modalidade,
+                  'Sem destinação específica' as origem, 'Prefixado' as indexador,
+                  '0,00' as a_vencer_ate_90_dias, '0,00' as a_vencer_de_91_ate_360_dias,
+                  '0,00' as a_vencer_de_361_ate_1080_dias, '0,00' as a_vencer_de_1081_ate_1800_dias,
+                  '0,00' as a_vencer_de_1801_ate_5400_dias, '0,00' as a_vencer_acima_de_5400_dias,
+                  '0,00' as carteira_a_vencer, '0,00' as vencido_de_15_ate_90_dias,
+                  '0,00' as vencido_acima_de_90_dias, '0,00' as carteira_vencida,
+                  '0,00' as carteira_inadimplencia, '0,00' as ativo_problematico,
+                  'exemplo.csv' as _arquivo_csv, 'abc' as _zip_sha256, '2026-12-26' as _ingerido_em
+          )
+          select *, '-1' as numero_de_operacoes, '2916,41' as carteira_ativa, 'Comercialização ' as submodalidade
+          from linha
+          union all
+          select *, '15', '0,10', 'Financiamento habitacional ' || chr(150) || ' exceto SFH'
+          from linha
+    expect:
+      rows:
+        - numero_de_operacoes_num: null
+          operacoes_nao_informadas: true
+          carteira_ativa: 2916.41
+          submodalidade: Comercialização
+        - numero_de_operacoes_num: 15
+          operacoes_nao_informadas: false
+          carteira_ativa: 0.10
+          submodalidade: Financiamento habitacional - exceto SFH
